@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Environment and secrets
+.env
+
+# Database and generated data
+data/*.jsonl
+data/*.db
+
+# Logs and operating-system files
+*.log
+.DS_Store
+Thumbs.db
+# Backup files
+*.backup
+*_backup.py
+*_backup*.py
+main_pre_auth_backup.py
+
+# Generated test results
+*_result.json
+# Old source snapshots
+main_source.txt

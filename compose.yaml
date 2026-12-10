@@ -1,0 +1,30 @@
+services:
+  cehpoint:
+    build: .
+    container_name: cehpoint-soc
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    environment:
+      SOC_DB_PATH: /app/data/soc_triage.db
+      OLLAMA_URL: http://host.docker.internal:11434/api/generate
+      SOC_USERNAME: ${SOC_USERNAME}
+      SOC_PASSWORD_SALT: ${SOC_PASSWORD_SALT}
+      SOC_PASSWORD_HASH: ${SOC_PASSWORD_HASH}
+      SOC_SESSION_SECRET: ${SOC_SESSION_SECRET}
+
+    volumes:
+      - ./data:/app/data
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
