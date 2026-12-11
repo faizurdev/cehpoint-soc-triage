@@ -158,7 +158,7 @@ The AI agent uses predefined read-only tools to gather evidence. It does not exe
 ## 5. Project Structure
 
 ```text
-soc-triage-day1/
+cehpoint-soc-triage/
 │
 ├── app/
 │   ├── agent.py
@@ -170,25 +170,27 @@ soc-triage-day1/
 │   ├── tools.py
 │   └── __init__.py
 │
-├── data/
-│   ├── sample_events.jsonl
-│   └── soc_triage.db
-│
 ├── scripts/
 │   ├── generate_events.py
 │   ├── generate_cehpoint_credentials.py
 │   └── ingest_events.py
+│
+├── screenshots/
+│   ├── dashboard.png
+│   ├── alert-details.png
+│   ├── raw-evidence.png
+│   └── case-investigation.png
 │
 ├── Dockerfile
 ├── compose.yaml
 ├── requirements.txt
 ├── .dockerignore
 ├── .gitignore
-├── .env
 └── README.md
-```
 
-The `data` directory contains the SQLite database and generated synthetic security events.
+The `data/` directory and `.env` file are created locally during setup.
+They are excluded from version control to prevent committing generated
+runtime data and sensitive configuration.
 
 Backup files and temporary test artifacts are omitted from this simplified structure.
 
@@ -200,14 +202,20 @@ Backup files and temporary test artifacts are omitted from this simplified struc
 
 - Windows 10/11 or compatible operating system.
 - Python 3.13.
-- Docker Desktop.
-- Docker Compose.
+- Docker Desktop with Docker Compose.
 - Ollama.
 - At least 8 GB RAM recommended for this prototype.
 
-### Step 1: Install Ollama
+### Step 1: Clone the Repository
 
-Install Ollama and download the model:
+```powershell
+git clone https://github.com/faizurdev/cehpoint-soc-triage.git
+cd cehpoint-soc-triage
+```
+
+### Step 2: Install and Configure Ollama
+
+Install Ollama and download the required model:
 
 ```powershell
 ollama pull qwen2.5:1.5b
@@ -219,13 +227,11 @@ Verify the model:
 ollama list
 ```
 
-### Step 2: Prepare the Environment
+Make sure Ollama is running on your host machine.
 
-Clone or copy the project repository.
+### Step 3: Prepare Python Environment
 
-Open PowerShell in the project directory.
-
-Create and activate a virtual environment if you need to run local Python commands:
+Create and activate a virtual environment:
 
 ```powershell
 python -m venv .venv
@@ -238,30 +244,50 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-### Step 3: Configure Environment Variables
+### Step 4: Generate Synthetic Security Events
 
-Create a `.env` file in the project root.
+Create the data directory:
 
-Generate the application credentials using the supplied credential-generation script:
+```powershell
+New-Item -ItemType Directory -Force data
+```
+
+Generate 20,000 synthetic security events:
+
+```powershell
+python scripts/generate_events.py --output data/sample_events.jsonl --count 20000
+```
+
+Ingest the generated events:
+
+```powershell
+python scripts/ingest_events.py --input data/sample_events.jsonl
+```
+
+The ingestion process stores events in SQLite and evaluates the configured detection rules.
+
+### Step 5: Configure Analyst Credentials
+
+Generate application credentials:
 
 ```powershell
 python scripts/generate_cehpoint_credentials.py
 ```
 
-Use the generated values to configure the environment variables expected by `compose.yaml`.
+Create a `.env` file in the project root and configure the generated values:
 
-The configuration includes:
+- `SOC_USERNAME`
+- `SOC_PASSWORD_SALT`
+- `SOC_PASSWORD_HASH`
+- `SOC_SESSION_SECRET`
 
-- SOC_USERNAME
-- SOC_PASSWORD_SALT
-- SOC_PASSWORD_HASH
-- SOC_SESSION_SECRET
+Never commit `.env` or expose its contents publicly.
 
-Never commit `.env` to a public repository.
+### Step 6: Build and Start CEHpoint
 
-### Step 4: Start Docker
+Make sure Docker Desktop is running.
 
-Build and start CEHpoint:
+Build and start the application:
 
 ```powershell
 docker compose up -d --build
@@ -279,9 +305,9 @@ The expected container status is:
 Up (healthy)
 ```
 
-### Step 5: Access the Application
+### Step 7: Access CEHpoint
 
-Open:
+Open your browser:
 
 http://localhost:8000
 
@@ -289,7 +315,7 @@ Sign in using the analyst credentials configured during setup.
 
 ### Useful Docker Commands
 
-Check application logs:
+View application logs:
 
 ```powershell
 docker compose logs -f
@@ -307,7 +333,7 @@ Restart the application:
 docker compose up -d
 ```
 
-The SQLite database is stored in the mounted data directory and is preserved when the container is stopped using `docker compose down`.
+The SQLite database is stored in the mounted data directory and persists when the container is stopped using `docker compose down`.
 
 ---
 
@@ -495,4 +521,9 @@ CEHpoint follows three core principles:
 
 ## License
 
-Add an appropriate open-source or proprietary license before publishing this project.
+
+Copyright © 2026 Faizur Rahman. All Rights Reserved.
+
+This repository is publicly available for viewing and portfolio evaluation.
+
+No permission is granted to copy, modify, redistribute, sublicense, or use this software commercially without prior written permission from the copyright holder.
