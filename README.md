@@ -9,13 +9,19 @@ CEHpoint combines security event ingestion, rule-based alert detection, AI-assis
 ---
 
 ## 1. Project Overview
+## 📸 Application Screenshots
 
-CEHpoint is designed as a lightweight SOC triage solution for small organizations that need a local security investigation workflow without deploying a full-scale SIEM platform.
+### 1. SOC Dashboard
+![CEHpoint Dashboard](screenshots/dashboard.png)
 
-The application processes synthetic Linux and Windows security telemetry, identifies suspicious patterns, creates alerts and cases, and uses a local AI agent to investigate available evidence.
+### 2. Alert Details
+![Alert Details](screenshots/alert-details.png)
 
-The analyst can review investigation results, inspect raw evidence, manage cases, add comments and generate daily reports.
+### 3. Raw Security Evidence
+![Raw Evidence](screenshots/raw-evidence.png)
 
+### 4. Case Investigation
+![Case Investigation](screenshots/case-investigation.png)
 ### Key Objectives
 
 - Automate initial security alert investigation.
